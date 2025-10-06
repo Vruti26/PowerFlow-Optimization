@@ -10,13 +10,16 @@ const FormSchema = z.object({
   }),
 });
 
+const AlternativeRoutingOutputSchema = z.object({
+  suggestedRouting: z.string(),
+  reasoning: z.string(),
+  estimatedCostSavings: z.string(),
+});
+
+
 export type FormState = {
   message: string;
-  data?: {
-    suggestedRouting: string;
-    reasoning: string;
-    estimatedCostSavings: string;
-  };
+  data?: z.infer<typeof AlternativeRoutingOutputSchema>;
   errors?: {
     gridConditions?: string[];
   };
@@ -45,9 +48,15 @@ export async function getAlternativeRouting(
       currentRouting: currentRoutingDescription,
     });
 
+    const parsedResult = AlternativeRoutingOutputSchema.safeParse(result);
+
+    if (!parsedResult.success) {
+        return { message: 'AI returned an invalid response format.' };
+    }
+
     return {
       message: 'Successfully generated suggestion.',
-      data: result,
+      data: parsedResult.data,
     };
   } catch (error) {
     console.error(error);
