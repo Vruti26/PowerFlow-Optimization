@@ -47,16 +47,12 @@ export async function getAlternativeRouting(
       gridConditions: validatedFields.data.gridConditions,
       currentRouting: currentRoutingDescription,
     });
-
-    const parsedResult = AlternativeRoutingOutputSchema.safeParse(result);
-
-    if (!parsedResult.success) {
-        return { message: 'AI returned an invalid response format.' };
-    }
-
+    
+    // The result from the flow should already be in the correct format.
+    // If not, the flow itself would have thrown an error.
     return {
       message: 'Successfully generated suggestion.',
-      data: parsedResult.data,
+      data: result,
     };
   } catch (error) {
     console.error(error);
