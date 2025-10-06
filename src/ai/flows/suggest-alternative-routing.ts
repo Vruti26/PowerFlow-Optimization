@@ -8,9 +8,19 @@
  * - `AlternativeRoutingInput`: The input type for the `suggestAlternativeRouting` function.
  * - `AlternativeRoutingOutput`: The output type for the `suggestAlternativeRouting` function.
  */
-
-import {ai} from '@/ai/genkit';
+import {genkit} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
+
+export const ai = genkit({
+  plugins: [
+    googleAI({
+      // Supported models: gemini-2.5-flash
+      model: 'gemini-2.5-flash',
+    }),
+  ],
+});
+
 
 const AlternativeRoutingInputSchema = z.object({
   gridConditions: z
