@@ -5,23 +5,12 @@
  *
  * This file exports:
  * - `suggestAlternativeRouting`: A function to suggest alternative power routing based on current grid conditions.
- * - `AlternativeRoutingInput`: The input type for the `suggestAlternativeRouting` function.
- * - `AlternativeRoutingOutput`: The output type for the `suggestAlternativeRouting` function.
  */
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
-export const ai = genkit({
-  plugins: [
-    googleAI({
-      // Supported models: gemini-2.5-flash
-      model: 'gemini-2.5-flash',
-    }),
-  ],
-});
-
-
+// Define schemas and types locally; do not export them.
 const AlternativeRoutingInputSchema = z.object({
   gridConditions: z
     .string()
@@ -32,7 +21,7 @@ const AlternativeRoutingInputSchema = z.object({
     .string()
     .describe('Description of the current power routing configuration.'),
 });
-export type AlternativeRoutingInput = z.infer<typeof AlternativeRoutingInputSchema>;
+type AlternativeRoutingInput = z.infer<typeof AlternativeRoutingInputSchema>;
 
 const AlternativeRoutingOutputSchema = z.object({
   suggestedRouting: z
@@ -47,19 +36,21 @@ const AlternativeRoutingOutputSchema = z.object({
     .string()
     .describe('The estimated cost savings of the suggested routing.'),
 });
-export type AlternativeRoutingOutput = z.infer<typeof AlternativeRoutingOutputSchema>;
+type AlternativeRoutingOutput = z.infer<typeof AlternativeRoutingOutputSchema>;
 
+// This is the only function that should be exported from this file.
 export async function suggestAlternativeRouting(
   input: AlternativeRoutingInput
 ): Promise<AlternativeRoutingOutput> {
-  return suggestAlternativeRoutingFlow(input);
-}
+  const ai = genkit({
+    plugins: [googleAI()],
+  });
 
-const suggestAlternativeRoutingPrompt = ai.definePrompt({
-  name: 'suggestAlternativeRoutingPrompt',
-  input: {schema: AlternativeRoutingInputSchema},
-  output: {schema: AlternativeRoutingOutputSchema},
-  prompt: `You are an AI assistant specialized in optimizing power grid efficiency.
+  const suggestAlternativeRoutingPrompt = ai.definePrompt({
+    name: 'suggestAlternativeRoutingPrompt',
+    input: {schema: AlternativeRoutingInputSchema},
+    output: {schema: AlternativeRoutingOutputSchema},
+    prompt: `You are an AI assistant specialized in optimizing power grid efficiency.
 
   Given the current grid conditions and current power routing, suggest an alternative routing configuration that optimizes power flow.
   Explain your reasoning for the suggested routing and estimate the cost savings.
@@ -69,16 +60,19 @@ Current Routing: {{{currentRouting}}}
 
 Output your suggestion in a structured format, including the suggested routing, reasoning, and estimated cost savings.
 `,
-});
+  });
 
-const suggestAlternativeRoutingFlow = ai.defineFlow(
-  {
-    name: 'suggestAlternativeRoutingFlow',
-    inputSchema: AlternativeRoutingInputSchema,
-    outputSchema: AlternativeRoutingOutputSchema,
-  },
-  async input => {
-    const {output} = await suggestAlternativeRoutingPrompt(input);
-    return output!;
-  }
-);
+  const suggestAlternativeRoutingFlow = ai.defineFlow(
+    {
+      name: 'suggestAlternativeRoutingFlow',
+      inputSchema: AlternativeRoutingInputSchema,
+      outputSchema: AlternativeRoutingOutputSchema,
+    },
+    async input => {
+      const {output} = await suggestAlternativeRoutingPrompt(input);
+      return output!;
+    }
+  );
+
+  return suggestAlternativeRoutingFlow(input);
+}
