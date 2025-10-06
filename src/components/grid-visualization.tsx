@@ -48,7 +48,7 @@ const GridVisualization: FC<GridVisualizationProps> = ({
                   type="text"
                   value={name}
                   onChange={(e) => onStationNameChange(index, e.target.value)}
-                  className="min-w-[100px] border-transparent text-center font-bold"
+                  className="min-w-[100px] border-transparent text-center font-bold text-foreground"
                 />
               </TableHead>
             ))}
@@ -79,8 +79,8 @@ const GridVisualization: FC<GridVisualizationProps> = ({
                         onCostChange(rowIndex, colIndex, value);
                       }}
                       className={cn(
-                        'min-w-[60px] border-transparent text-center font-mono',
-                         isOptimized(rowIndex, colIndex) ? 'text-primary-foreground bg-primary/5' : ''
+                        'min-w-[60px] border-transparent bg-transparent text-center font-mono',
+                         isOptimized(rowIndex, colIndex) ? 'text-primary-foreground' : ''
                       )}
                       placeholder="∞"
                     />
